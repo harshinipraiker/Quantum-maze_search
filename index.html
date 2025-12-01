@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quantum Maze Search – Grover's Algorithm Game</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            text-align: center;
+            background: #0b0c10;
+            color: #f8f8f8;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+        
+        h1,
+        h2 {
+            color: #66fcf1;
+        }
+        
+        section {
+            margin: 20px auto;
+            max-width: 900px;
+            padding: 20px;
+            border-radius: 12px;
+            background: #1f2833;
+            box-shadow: 0 0 10px rgba(102, 252, 241, 0.3);
+        }
+        
+        .controls {
+            margin: 20px 0;
+        }
+        
+        button {
+            background: #45a29e;
+            border: none;
+            color: white;
+            padding: 10px 16px;
+            margin: 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.2s;
+        }
+        
+        button:hover {
+            background: #66fcf1;
+            color: #0b0c10;
+        }
+        
+        input {
+            background: #1f2833;
+            color: #fff;
+            border: 1px solid #45a29e;
+            border-radius: 6px;
+            padding: 6px;
+            margin-left: 8px;
+            width: 60px;
+            text-align: center;
+        }
+        
+        .maze {
+            display: grid;
+            grid-template-columns: repeat(4, 100px);
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .door {
+            width: 100px;
+            height: 100px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #fff;
+            background-color: #1f2833;
+            transition: background 0.5s, transform 0.3s, opacity 0.3s;
+        }
+        
+        .door.glow {
+            background-color: #45a29e;
+            box-shadow: 0 0 25px #45a29e;
+        }
+        
+        .door.dim {
+            opacity: 0.3;
+        }
+        
+        #status {
+            margin-top: 30px;
+            font-size: 18px;
+            color: #66fcf1;
+        }
+        
+        footer {
+            margin-top: 40px;
+            color: #aaa;
+            font-size: 14px;
+        }
+        
+        code {
+            background-color: #0b0c10;
+            color: #66fcf1;
+            padding: 2px 6px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🌀 Quantum Maze Search</h1>
+    <p>Learn and play — experience <b>Grover’s Algorithm</b> through an interactive maze!</p>
+
+    <section>
+        <h2>What is Grover’s Algorithm?</h2>
+        <p>
+            Grover’s Algorithm is a <b>quantum search algorithm</b> that finds a specific item in an unsorted list of <b>N</b> items using only about
+            <b>√N steps</b>, while classical search takes up to <b>N</b> tries.
+        </p>
+        <p>
+            It uses two key quantum operations to <b>amplify the correct answer</b>:
+            <br>🟣 <b>Oracle</b> – marks the correct item by flipping its phase.<br> 🔵 <b>Diffusion</b> – amplifies the probability of the marked item.
+        </p>
+    </section>
+
+    <section>
+        <h2>Key Equations</h2>
+        <p>
+            1️⃣
+            <b>Initialization:</b> <br> Create an equal superposition of all states:
+            <br>
+            <code>|ψ⟩ = (1/√N) Σ |x⟩</code>
+            <br><br> 2️⃣
+            <b>Oracle:</b> <br> Flip the sign (phase) of the marked state:
+            <br>
+            <code>O<sub>f</sub>|x⟩ = (-1)<sup>f(x)</sup>|x⟩</code>
+            <br><br> 3️⃣
+            <b>Diffusion (Inversion about mean):</b> <br> Reflect all amplitudes about their average:
+            <br>
+            <code>a<sub>i</sub> ← 2·avg - a<sub>i</sub></code>
+            <br><br> 4️⃣
+            <b>Optimal Iterations:</b> <br> Repeat (Oracle + Diffusion) about:
+            <br>
+            <code>k ≈ (π/4)√N</code> times
+        </p>
+    </section>
+
+    <section>
+        <h2>Steps of Grover’s Algorithm (Simplified)</h2>
+        <ol style="text-align: left; display: inline-block;">
+            <li><b>Initialization:</b> Apply Hadamard gates to create equal probability for all states.</li>
+            <li><b>Oracle:</b> Flip the phase of the correct state (mark it).</li>
+            <li><b>Diffusion:</b> Invert all amplitudes about their average to boost the marked one.</li>
+            <li><b>Iteration:</b> Repeat Oracle + Diffusion <code>√N</code> times to amplify the result.</li>
+            <li><b>Measurement:</b> Observe the system — the correct state appears with highest probability.</li>
+        </ol>
+    </section>
+
+    <section>
+        <h2>Game Tutorial: “Quantum Maze Search”</h2>
+        <p>Now, you will play as the quantum system trying to find the hidden exit door.</p>
+        <ol style="text-align: left; display: inline-block;">
+            <li>Click <b>“Initialize”</b> → all doors light up equally (superposition).</li>
+            <li>Click <b>“Oracle”</b> → the maze secretly flips the phase of the correct door.</li>
+            <li>Click <b>“Diffusion”</b> → amplifies the brightness of the correct door.</li>
+            <li>Enter how many iterations (1–5) and click <b>“Iterate”</b> → repeat to strengthen signal.</li>
+            <li>Click <b>“Measure”</b> → observe and find the glowing exit door!</li>
+        </ol>
+        <p><b>Goal:</b> Use quantum logic to find the hidden exit in the fewest steps possible!</p>
+    </section>
+
+    <section>
+        <h2>🧩 The Game</h2>
+        <div class="controls">
+            <button onclick="initialize()">Initialize</button>
+            <button onclick="oracle()">Oracle</button>
+            <button onclick="diffusion()">Diffusion</button>
+            <label for="iterInput">Iterations:</label>
+            <input id="iterInput" type="number" value="1" min="1" max="10">
+            <button onclick="iterate()">Iterate</button>
+            <button onclick="measure()">Measure</button>
+        </div>
+
+        <div class="maze" id="maze"></div>
+        <div id="status">Step 0: Click “Initialize” to start.</div>
+    </section>
+
+    <footer>
+        <p>Designed for educational learning of Quantum Computing Concepts – Grover’s Algorithm Simulation</p>
+    </footer>
+
+    <script>
+        const N = 4; // number of doors
+        let amplitudes = [];
+        let target = 2; // target door index (0-based)
+        let step = 0;
+
+        const maze = document.getElementById("maze");
+        const status = document.getElementById("status");
+
+        // Build door grid
+        for (let i = 0; i < N; i++) {
+            const door = document.createElement("div");
+            door.classList.add("door");
+            door.innerHTML = `<span>${i + 1}</span>`;
+            maze.appendChild(door);
+        }
+        const doors = document.querySelectorAll(".door");
+
+        function render() {
+            doors.forEach((door, i) => {
+                const amp = amplitudes[i];
+                door.style.transform = `scale(${1 + Math.abs(amp)})`;
+                door.style.opacity = 0.5 + Math.abs(amp);
+                door.style.backgroundColor = amp < 0 ? "#c3073f" : "#45a29e";
+                door.innerHTML = `<span>${(amp * amp).toFixed(2)}</span>`;
+            });
+        }
+
+        function initialize() {
+            const amp = 1 / Math.sqrt(N);
+            amplitudes = Array(N).fill(amp);
+            step = 1;
+            status.textContent = "Step 1: Superposition created – all doors equally active.";
+            render();
+        }
+
+        function oracle() {
+            if (step < 1) return;
+            amplitudes[target] *= -1;
+            step = 2;
+            status.textContent = "Step 2: Oracle applied – target door’s phase flipped.";
+            render();
+        }
+
+        function diffusion() {
+            if (step < 2) return;
+            const avg = amplitudes.reduce((a, b) => a + b, 0) / N;
+            amplitudes = amplitudes.map(a => 2 * avg - a);
+            step = 3;
+            status.textContent = "Step 3: Diffusion applied – target amplitude amplified.";
+            render();
+        }
+
+        function iterate() {
+            if (step < 1) return;
+            const k = parseInt(document.getElementById("iterInput").value);
+            for (let i = 0; i < k; i++) {
+                amplitudes[target] *= -1;
+                const avg = amplitudes.reduce((a, b) => a + b, 0) / N;
+                amplitudes = amplitudes.map(a => 2 * avg - a);
+            }
+            step = 4;
+            status.textContent = `Repeated ${k} Grover iteration(s) – target amplified.`;
+            render();
+        }
+
+        function measure() {
+            if (step < 1) return;
+            const probs = amplitudes.map(a => a * a);
+            const chosen = probs.indexOf(Math.max(...probs));
+            doors.forEach((door, i) => {
+                door.classList.remove("glow", "dim");
+                if (i === chosen) {
+                    door.classList.add("glow");
+                    door.innerHTML = `<span>Exit 🚪</span>`;
+                } else {
+                    door.classList.add("dim");
+                }
+            });
+            step = 5;
+            status.textContent =
+                chosen === target ?
+                "✅ Success! You found the exit using Grover’s Algorithm!" :
+                "❌ Missed! Too few or too many iterations – try again.";
+        }
+    </script>
+</body>
+
+</html>
